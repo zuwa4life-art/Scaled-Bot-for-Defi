@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Grid Bot | DeFi Scaled Trading</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #0a0b0f;
+  --bg2: #12131a;
+  --bg3: #1a1b25;
+  --card: #161722;
+  --border: #2a2b3a;
+  --text: #e4e4ed;
+  --text2: #8888a0;
+  --accent: #00d4aa;
+  --accent2: #00b894;
+  --red: #ff5252;
+  --orange: #ffab40;
+  --blue: #448aff;
+  --purple: #b388ff;
+  --eth: #627eea;
+  --bsc: #f3ba2f;
+  --sol: #9945ff;
+  --radius: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+  padding-bottom: 100px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  margin-bottom: 20px;
+}
+
+.logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.connect-btn {
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.connect-btn.connected {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.connect-btn:active { transform: scale(0.96); }
+
+/* Chain Selector */
+.chain-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.chain-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text2);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.chain-btn.active { border-color: var(--accent); color: var(--text); }
+.chain-btn.eth.active { border-color: var(--eth); color: var(--eth); }
+.chain-btn.bsc.active { border-color: var(--bsc); color: var(--bsc); }
+.chain-btn.sol.active { border-color: var(--sol); color: var(--sol); }
+
+.chain-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+/* Input Groups */
+.input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.input-group {
+  flex: 1;
+}
+
+.input-label {
+  font-size: 11px;
+  color: var(--text2);
+  margin-bottom: 4px;
+  display: block;
+}
+
+.input-field {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-field:focus { border-color: var(--accent); }
+
+/* Direction Toggle */
+.direction-toggle {
+  display: flex;
+  gap: 0;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.dir-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background: var(--bg2);
+  color: var(--text2);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dir-btn.sell.active { background: rgba(255,82,82,0.15); color: var(--red); }
+.dir-btn.buy.active { background: rgba(0,212,170,0.15); color: var(--accent); }
+
+/* Spread Toggle */
+.spread-toggle {
+  display: flex;
+  gap: 0;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.spread-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background: var(--bg2);
+  color: var(--text2);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.spread-btn.active { background: rgba(68,138,255,0.15); color: var(--blue); }
+
+/* Grid Preview */
+.grid-preview {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.grid-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  border-radius: 4px;
+}
+
+.grid-row:nth-child(even) { background: var(--bg2); }
+.grid-row .level { color: var(--text2); width: 40px; }
+.grid-row .price { color: var(--accent); }
+.grid-row .amount { color: var(--text); text-align: right; }
+
+/* Stats */
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.stats-row:last-child { border-bottom: none; }
+.stat-label { font-size: 13px; color: var(--text2); }
+.stat-value { font-size: 13px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+/* Execute Button */
+.execute-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--radius);
+  border: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 16px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.execute-btn.sell-mode {
+  background: linear-gradient(135deg, var(--red), #ff1744);
+  color: white;
+}
+
+.execute-btn.buy-mode {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: var(--bg);
+}
+
+.execute-btn:disabled {
+  background: var(--bg3);
+  color: var(--text2);
+  cursor: not-allowed;
+}
+
+.execute-btn:active:not(:disabled) { transform: scale(0.98); }
+
+/* Progress */
+.progress-bar {
+  height: 4px;
+  background: var(--bg3);
+  border-radius: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.5s;
+}
+
+/* Log */
+.log-area {
+  max-height: 200px;
+  overflow-y: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  padding: 8px;
+  background: var(--bg);
+  border-radius: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.log-line { padding: 2px 0; }
+.log-line.success { color: var(--accent); }
+.log-line.error { color: var(--red); }
+.log-line.warn { color: var(--orange); }
+.log-line.info { color: var(--text2); }
+
+/* Token Input */
+.token-input-group { margin-bottom: 10px; }
+
+.token-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.token-field {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  outline: none;
+}
+
+.token-field:focus { border-color: var(--accent); }
+
+/* Balance display */
+.balance-display {
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Dry run badge */
+.dry-run-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(255,171,64,0.15);
+  color: var(--orange);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.live-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(255,82,82,0.15);
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Mode toggle */
+.mode-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  cursor: pointer;
+}
+
+.toggle-switch input { display: none; }
+
+.toggle-slider {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--bg3);
+  border-radius: 13px;
+  transition: 0.2s;
+}
+
+.toggle-slider:before {
+  content: '';
+  position: absolute;
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background: var(--text2);
+  border-radius: 50%;
+  transition: 0.2s;
+}
+
+.toggle-switch input:checked + .toggle-slider { background: var(--red); }
+.toggle-switch input:checked + .toggle-slider:before { transform: translateX(22px); background: white; }
+
+/* Status */
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.status-dot.green { background: var(--accent); }
+.status-dot.red { background: var(--red); }
+.status-dot.orange { background: var(--orange); }
+
+/* Slippage */
+.slippage-options {
+  display: flex;
+  gap: 6px;
+}
+
+.slip-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.slip-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 380px) {
+  .app { padding: 12px; }
+  .chain-btn { font-size: 11px; padding: 10px 4px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">⚡ GRID BOT</div>
+    <button class="connect-btn" id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+  </div>
+
+  <!-- Chain Selector -->
+  <div class="chain-selector">
+    <button class="chain-btn eth" onclick="selectChain('ethereum')" id="chain-ethereum">
+      <span class="chain-icon">⟠</span>Ethereum
+    </button>
+    <button class="chain-btn bsc active" onclick="selectChain('bsc')" id="chain-bsc">
+      <span class="chain-icon">◆</span>BSC
+    </button>
+    <button class="chain-btn sol" onclick="selectChain('solana')" id="chain-sol">
+      <span class="chain-icon">◎</span>Solana
+    </button>
+  </div>
+
+  <!-- Token Config -->
+  <div class="card">
+    <div class="card-title">Tokens</div>
+    <div class="token-input-group">
+      <label class="input-label">Token In (Sell)</label>
+      <input class="token-field" id="tokenIn" placeholder="0x... contract address">
+      <div class="balance-display" id="balanceIn">Balance: --</div>
+    </div>
+    <div class="token-input-group">
+      <label class="input-label">Token Out (Receive)</label>
+      <input class="token-field" id="tokenOut" placeholder="0x... contract address">
+      <div class="balance-display" id="balanceOut">Balance: --</div>
+    </div>
+  </div>
+
+  <!-- Direction -->
+  <div class="card">
+    <div class="card-title">Direction</div>
+    <div class="direction-toggle">
+      <button class="dir-btn buy" onclick="setDirection('buy')" id="dir-buy">BUY</button>
+      <button class="dir-btn sell active" onclick="setDirection('sell')" id="dir-sell">SELL</button>
+    </div>
+  </div>
+
+  <!-- Price Range -->
+  <div class="card">
+    <div class="card-title">Price Range</div>
+    <div class="input-row">
+      <div class="input-group">
+        <label class="input-label">Low Price</label>
+        <input class="input-field" id="lowPrice" type="text" value="0.0001" oninput="updatePreview()">
+      </div>
+      <div class="input-group">
+        <label class="input-label">High Price</label>
+        <input class="input-field" id="highPrice" type="text" value="0.001" oninput="updatePreview()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid Settings -->
+  <div class="card">
+    <div class="card-title">Grid Settings</div>
+    <div class="input-row">
+      <div class="input-group">
+        <label class="input-label">Grid Levels</label>
+        <input class="input-field" id="gridLevels" type="number" value="10" min="1" max="400" oninput="updatePreview()">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Total Amount</label>
+        <input class="input-field" id="totalAmount" type="text" value="100000" oninput="updatePreview()">
+      </div>
+    </div>
+
+    <div class="card-title" style="margin-top:12px">Spread Type</div>
+    <div class="spread-toggle">
+      <button class="spread-btn active" onclick="setSpread('arithmetic')" id="spread-arith">Arithmetic</button>
+      <button class="spread-btn" onclick="setSpread('geometric')" id="spread-geo">Geometric</button>
+    </div>
+  </div>
+
+  <!-- Slippage -->
+  <div class="card">
+    <div class="card-title">Slippage Tolerance</div>
+    <div class="slippage-options">
+      <button class="slip-btn" onclick="setSlippage(0.5)">0.5%</button>
+      <button class="slip-btn active" onclick="setSlippage(1)" id="slip-1">1%</button>
+      <button class="slip-btn" onclick="setSlippage(2)">2%</button>
+      <button class="slip-btn" onclick="setSlippage(5)">5%</button>
+    </div>
+  </div>
+
+  <!-- Mode -->
+  <div class="card">
+    <div class="mode-toggle">
+      <div>
+        <span style="font-size:14px;font-weight:600">Live Trading</span>
+        <div id="modeBadge"><span class="dry-run-badge">DRY RUN</span></div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="liveToggle" onchange="toggleMode()">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Preview -->
+  <div class="card">
+    <div class="card-title">Grid Preview</div>
+    <div id="statsArea"></div>
+    <div class="grid-preview" id="gridPreview"></div>
+  </div>
+
+  <!-- Execute -->
+  <button class="execute-btn sell-mode" id="executeBtn" onclick="executeGrid()" disabled>
+    Connect Wallet to Start
+  </button>
+
+  <!-- Progress -->
+  <div class="card" id="progressCard" style="display:none">
+    <div class="card-title">Execution Progress</div>
+    <div id="progressStats"></div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="card" id="logCard" style="display:none">
+    <div class="card-title">Activity Log</div>
+    <div class="log-area" id="logArea"></div>
+  </div>
+
+</div>
+
+<!-- Web3 Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+
+<script>
+// ====================================================================================================
+// STATE
+// ====================================================================================================
+
+const state = {
+  chain: 'bsc',
+  direction: 'sell',
+  spread: 'arithmetic',
+  slippage: 1,
+  liveMode: false,
+  connected: false,
+  wallet: null,
+  provider: null,
+  signer: null,
+  address: '',
+  executing: false,
+  levels: [],
+  filled: 0,
+  total: 0,
+};
+
+// ====================================================================================================
+// CHAIN CONFIG
+// ====================================================================================================
+
+const CHAINS = {
+  ethereum: {
+    name: 'Ethereum',
+    chainId: '0x1',
+    chainIdNum: 1,
+    rpc: 'https://eth.llamarpc.com',
+    explorer: 'https://etherscan.io',
+    nativeSymbol: 'ETH',
+    routers: {
+      uniswap: '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D',
+      sushiswap: '0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F',
+    },
+    defaultRouter: 'uniswap',
+    wrappedNative: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
+  },
+  bsc: {
+    name: 'BSC',
+    chainId: '0x38',
+    chainIdNum: 56,
+    rpc: 'https://bsc-dataseed1.binance.org',
+    explorer: 'https://bscscan.com',
+    nativeSymbol: 'BNB',
+    routers: {
+      pancakeswap: '0x10ED43C718714eb63d5aA57B78B54704E256024E',
+    },
+    defaultRouter: 'pancakeswap',
+    wrappedNative: '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c',
+  },
+  solana: {
+    name: 'Solana',
+    chainId: null,
+    rpc: 'https://api.mainnet-beta.solana.com',
+    explorer: 'https://solscan.io',
+    nativeSymbol: 'SOL',
+    jupiterApi: 'https://quote-api.jup.ag/v6',
+  },
+};
+
+// ====================================================================================================
+// ABI
+// ====================================================================================================
+
+const ERC20_ABI = [
+  'function balanceOf(address) view returns (uint256)',
+  'function decimals() view returns (uint8)',
+  'function symbol() view returns (string)',
+  'function approve(address spender, uint256 amount) returns (bool)',
+  'function allowance(address owner, address spender) view returns (uint256)',
+];
+
+const ROUTER_ABI = [
+  'function swapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline) returns (uint256[] amounts)',
+  'function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[] amounts)',
+];
+
+// ====================================================================================================
+// WALLET CONNECTION
+// ====================================================================================================
+
+async function connectWallet() {
+  const btn = document.getElementById('connectBtn');
+
+  if (state.connected) {
+    state.connected = false;
+    state.address = '';
+    btn.textContent = 'Connect Wallet';
+    btn.classList.remove('connected');
+    updateExecuteBtn();
+    return;
+  }
+
+  try {
+    if (state.chain === 'solana') {
+      await connectSolana();
+    } else {
+      await connectEVM();
+    }
+  } catch (err) {
+    addLog('Connection failed: ' + err.message, 'error');
+  }
+}
+
+async function connectEVM() {
+  const btn = document.getElementById('connectBtn');
+
+  if (!window.ethereum) {
+    addLog('No wallet detected. Open this page in Trust Wallet browser.', 'error');
+    return;
+  }
+
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  const accounts = await provider.send('eth_requestAccounts', []);
+
+  // Switch to correct chain
+  const chainConfig = CHAINS[state.chain];
+  try {
+    await window.ethereum.request({
+      method: 'wallet_switchEthereumChain',
+      params: [{ chainId: chainConfig.chainId }],
+    });
+  } catch (err) {
+    addLog('Please switch to ' + chainConfig.name + ' in your wallet', 'warn');
+  }
+
+  const signer = await provider.getSigner();
+  state.provider = provider;
+  state.signer = signer;
+  state.address = accounts[0];
+  state.connected = true;
+
+  const short = state.address.slice(0, 6) + '...' + state.address.slice(-4);
+  btn.textContent = short;
+  btn.classList.add('connected');
+
+  addLog('Connected: ' + short, 'success');
+  updateExecuteBtn();
+  loadBalances();
+}
+
+async function connectSolana() {
+  const btn = document.getElementById('connectBtn');
+
+  if (!window.solana) {
+    addLog('No Solana wallet detected. Open in Phantom or Trust Wallet.', 'error');
+    return;
+  }
+
+  const resp = await window.solana.connect();
+  state.address = resp.publicKey.toString();
+  state.connected = true;
+
+  const short = state.address.slice(0, 4) + '...' + state.address.slice(-4);
+  btn.textContent = short;
+  btn.classList.add('connected');
+
+  addLog('Solana connected: ' + short, 'success');
+  updateExecuteBtn();
+}
+
+// ====================================================================================================
+// BALANCE LOADING
+// ====================================================================================================
+
+async function loadBalances() {
+  if (!state.connected || state.chain === 'solana') return;
+
+  const tokenIn = document.getElementById('tokenIn').value;
+  const tokenOut = document.getElementById('tokenOut').value;
+
+  if (tokenIn) {
+    try {
+      const contract = new ethers.Contract(tokenIn, ERC20_ABI, state.provider);
+      const decimals = await contract.decimals();
+      const balance = await contract.balanceOf(state.address);
+      const symbol = await contract.symbol();
+      const formatted = ethers.formatUnits(balance, decimals);
+      document.getElementById('balanceIn').textContent = `Balance: ${parseFloat(formatted).toLocaleString()} ${symbol}`;
+    } catch (e) {
+      document.getElementById('balanceIn').textContent = 'Balance: error';
+    }
+  }
+
+  if (tokenOut) {
+    try {
+      const contract = new ethers.Contract(tokenOut, ERC20_ABI, state.provider);
+      const decimals = await contract.decimals();
+      const balance = await contract.balanceOf(state.address);
+      const symbol = await contract.symbol();
+      const formatted = ethers.formatUnits(balance, decimals);
+      document.getElementById('balanceOut').textContent = `Balance: ${parseFloat(formatted).toLocaleString()} ${symbol}`;
+    } catch (e) {
+      document.getElementById('balanceOut').textContent = 'Balance: error';
+    }
+  }
+}
+
+// ====================================================================================================
+// UI CONTROLS
+// ====================================================================================================
+
+function selectChain(chain) {
+  state.chain = chain;
+  document.querySelectorAll('.chain-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('chain-' + (chain === 'solana' ? 'sol' : chain)).classList.add('active');
+
+  // Reconnect if needed
+  if (state.connected) {
+    state.connected = false;
+    document.getElementById('connectBtn').textContent = 'Connect Wallet';
+    document.getElementById('connectBtn').classList.remove('connected');
+  }
+
+  updatePreview();
+}
+
+function setDirection(dir) {
+  state.direction = dir;
+  document.getElementById('dir-buy').classList.toggle('active', dir === 'buy');
+  document.getElementById('dir-sell').classList.toggle('active', dir === 'sell');
+
+  const btn = document.getElementById('executeBtn');
+  btn.classList.toggle('sell-mode', dir === 'sell');
+  btn.classList.toggle('buy-mode', dir === 'buy');
+  updateExecuteBtn();
+}
+
+function setSpread(type) {
+  state.spread = type;
+  document.getElementById('spread-arith').classList.toggle('active', type === 'arithmetic');
+  document.getElementById('spread-geo').classList.toggle('active', type === 'geometric');
+  updatePreview();
+}
+
+function setSlippage(val) {
+  state.slippage = val;
+  document.querySelectorAll('.slip-btn').forEach(b => {
+    b.classList.toggle('active', parseFloat(b.textContent) === val);
+  });
+}
+
+function toggleMode() {
+  state.liveMode = document.getElementById('liveToggle').checked;
+  const badge = document.getElementById('modeBadge');
+  badge.innerHTML = state.liveMode
+    ? '<span class="live-badge">⚠ LIVE TRADING</span>'
+    : '<span class="dry-run-badge">DRY RUN</span>';
+  updateExecuteBtn();
+}
+
+function updateExecuteBtn() {
+  const btn = document.getElementById('executeBtn');
+  if (!state.connected) {
+    btn.textContent = 'Connect Wallet to Start';
+    btn.disabled = true;
+  } else if (state.executing) {
+    btn.textContent = 'Executing...';
+    btn.disabled = true;
+  } else {
+    const mode = state.liveMode ? '' : '[DRY RUN] ';
+    btn.textContent = mode + (state.direction === 'sell' ? 'Deploy Sell Grid' : 'Deploy Buy Grid');
+    btn.disabled = false;
+  }
+}
+
+// ====================================================================================================
+// GRID CALCULATION
+// ====================================================================================================
+
+function calculateGrid() {
+  const low = parseFloat(document.getElementById('lowPrice').value) || 0;
+  const high = parseFloat(document.getElementById('highPrice').value) || 0;
+  const levels = parseInt(document.getElementById('gridLevels').value) || 1;
+  const total = parseFloat(document.getElementById('totalAmount').value) || 0;
+  const perLevel = total / levels;
+
+  const grid = [];
+  for (let i = 0; i < levels; i++) {
+    let price;
+    if (state.spread === 'arithmetic') {
+      if (levels > 1) {
+        const step = (high - low) / (levels - 1);
+        price = low + step * i;
+      } else {
+        price = low;
+      }
+    } else {
+      if (levels > 1) {
+        const ratio = Math.pow(high / low, 1 / (levels - 1));
+        price = low * Math.pow(ratio, i);
+      } else {
+        price = low;
+      }
+    }
+    grid.push({ level: i + 1, price, amount: perLevel, status: 'pending' });
+  }
+  return grid;
+}
+
+function updatePreview() {
+  const grid = calculateGrid();
+  const total = parseFloat(document.getElementById('totalAmount').value) || 0;
+  const levels = grid.length;
+  const perLevel = levels > 0 ? total / levels : 0;
+
+  // Stats
+  const statsHtml = `
+    <div class="stats-row"><span class="stat-label">Total Amount</span><span class="stat-value">${total.toLocaleString()}</span></div>
+    <div class="stats-row"><span class="stat-label">Per Level</span><span class="stat-value">${perLevel.toLocaleString()}</span></div>
+    <div class="stats-row"><span class="stat-label">Levels</span><span class="stat-value">${levels}</span></div>
+    <div class="stats-row"><span class="stat-label">Spread</span><span class="stat-value">${state.spread}</span></div>
+  `;
+  document.getElementById('statsArea').innerHTML = statsHtml;
+
+  // Grid rows
+  let html = '';
+  grid.forEach(g => {
+    const priceStr = g.price < 0.001 ? g.price.toExponential(4) : g.price.toFixed(8);
+    html += `<div class="grid-row">
+      <span class="level">#${g.level}</span>
+      <span class="price">${priceStr}</span>
+      <span class="amount">${g.amount.toLocaleString()}</span>
+    </div>`;
+  });
+  document.getElementById('gridPreview').innerHTML = html;
+
+  state.levels = grid;
+}
+
+// ====================================================================================================
+// LOGGING
+// ====================================================================================================
+
+function addLog(msg, type = 'info') {
+  const logCard = document.getElementById('logCard');
+  const logArea = document.getElementById('logArea');
+  logCard.style.display = 'block';
+
+  const time = new Date().toLocaleTimeString();
+  logArea.innerHTML += `<div class="log-line ${type}">[${time}] ${msg}</div>`;
+  logArea.scrollTop = logArea.scrollHeight;
+}
+
+// ====================================================================================================
+// EXECUTION
+// ====================================================================================================
+
+async function executeGrid() {
+  if (state.executing) return;
+  state.executing = true;
+  updateExecuteBtn();
+
+  const grid = calculateGrid();
+  const total = grid.length;
+  let filled = 0;
+
+  document.getElementById('progressCard').style.display = 'block';
+
+  addLog(`=== DEPLOYING ${total} LEVEL ${state.spread.toUpperCase()} GRID ===`, 'success');
+  addLog(`Direction: ${state.direction.toUpperCase()} | Chain: ${state.chain}`, 'info');
+  addLog(`Mode: ${state.liveMode ? 'LIVE' : 'DRY RUN'}`, state.liveMode ? 'warn' : 'info');
+
+  for (const level of grid) {
+    try {
+      if (state.chain === 'solana') {
+        await executeSolanaSwap(level);
+      } else {
+        await executeEVMSwap(level);
+      }
+      filled++;
+      level.status = 'filled';
+      addLog(`Level ${level.level}: ${level.amount} @ ${level.price.toFixed(10)} ✓`, 'success');
+    } catch (err) {
+      level.status = 'failed';
+      addLog(`Level ${level.level}: FAILED - ${err.message}`, 'error');
+    }
+
+    // Update progress
+    const pct = (filled / total * 100).toFixed(1);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressStats').innerHTML = `
+      <div class="stats-row"><span class="stat-label">Filled</span><span class="stat-value">${filled} / ${total}</span></div>
+      <div class="stats-row"><span class="stat-label">Progress</span><span class="stat-value">${pct}%</span></div>
+    `;
+
+    // Small delay between orders
+    await sleep(1500);
+  }
+
+  addLog(`=== GRID COMPLETE: ${filled}/${total} filled ===`, 'success');
+  state.executing = false;
+  updateExecuteBtn();
+}
+
+async function executeEVMSwap(level) {
+  if (!state.liveMode) {
+    addLog(`[DRY] Level ${level.level}: ${level.amount} tokens @ ${level.price.toFixed(10)}`, 'info');
+    return;
+  }
+
+  const tokenIn = document.getElementById('tokenIn').value;
+  const tokenOut = document.getElementById('tokenOut').value;
+  const chainConfig = CHAINS[state.chain];
+  const routerAddr = chainConfig.routers[chainConfig.defaultRouter];
+
+  // Get decimals
+  const tokenContract = new ethers.Contract(tokenIn, ERC20_ABI, state.signer);
+  const decimals = await tokenContract.decimals();
+
+  // Amount in wei
+  const amountIn = ethers.parseUnits(level.amount.toString(), decimals);
+
+  // Check and set approval
+  const allowance = await tokenContract.allowance(state.address, routerAddr);
+  if (allowance < amountIn) {
+    addLog('Approving token...', 'info');
+    const approveTx = await tokenContract.approve(routerAddr, ethers.MaxUint256);
+    await approveTx.wait();
+    addLog('Token approved ✓', 'success');
+  }
+
+  // Get expected output
+  const router = new ethers.Contract(routerAddr, ROUTER_ABI, state.signer);
+  const amounts = await router.getAmountsOut(amountIn, [tokenIn, tokenOut]);
+  const minOut = amounts[1] * BigInt(Math.floor((100 - state.slippage) * 100)) / 10000n;
+
+  // Execute swap
+  const deadline = Math.floor(Date.now() / 1000) + 300;
+  const tx = await router.swapExactTokensForTokens(
+    amountIn, minOut, [tokenIn, tokenOut], state.address, deadline
+  );
+  const receipt = await tx.wait();
+  addLog(`TX: ${chainConfig.explorer}/tx/${receipt.hash}`, 'success');
+}
+
+async function executeSolanaSwap(level) {
+  if (!state.liveMode) {
+    addLog(`[DRY] Level ${level.level}: ${level.amount} tokens @ ${level.price.toFixed(10)}`, 'info');
+    return;
+  }
+
+  const tokenIn = document.getElementById('tokenIn').value;
+  const tokenOut = document.getElementById('tokenOut').value;
+
+  // Get quote from Jupiter
+  const quoteUrl = `${CHAINS.solana.jupiterApi}/quote?inputMint=${tokenIn}&outputMint=${tokenOut}&amount=${Math.floor(level.amount * 1e9)}&slippageBps=${state.slippage * 100}`;
+  const quoteResp = await fetch(quoteUrl);
+  const quote = await quoteResp.json();
+
+  // Get swap transaction
+  const swapResp = await fetch(`${CHAINS.solana.jupiterApi}/swap`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      quoteResponse: quote,
+      userPublicKey: state.address,
+      wrapAndUnwrapSol: true,
+    }),
+  });
+  const swapData = await swapResp.json();
+
+  // Sign with wallet
+  const tx = swapData.swapTransaction;
+  const { signature } = await window.solana.signAndSendTransaction(
+    new Uint8Array(Buffer.from(tx, 'base64'))
+  );
+  addLog(`TX: ${CHAINS.solana.explorer}/tx/${signature}`, 'success');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ====================================================================================================
+// INIT
+// ====================================================================================================
+
+updatePreview();
+
+// Listen for token address changes
+document.getElementById('tokenIn').addEventListener('change', loadBalances);
+document.getElementById('tokenOut').addEventListener('change', loadBalances);
+
+// Listen for account changes
+if (window.ethereum) {
+  window.ethereum.on('accountsChanged', () => { location.reload(); });
+  window.ethereum.on('chainChanged', () => { location.reload(); });
+}
+</script>
+
+</body>
+</html>
